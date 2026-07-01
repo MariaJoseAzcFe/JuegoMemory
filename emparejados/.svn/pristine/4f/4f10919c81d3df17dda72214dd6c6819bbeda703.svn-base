@@ -1,0 +1,54 @@
+package es.uv.eu.emparejados.controller;
+
+
+import es.uv.eu.emparejados.model.EmparejadosModel;
+import es.uv.eu.emparejados.view.EmparejadosView;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import javax.swing.Timer;
+
+
+/**
+ *
+ * @author jp281
+ */
+public class EmparejadosController {
+    private final EmparejadosModel model;
+    private final EmparejadosView view;
+    
+    
+    public EmparejadosController(EmparejadosView view, EmparejadosModel model){
+        this.view = view;
+        this.model = model;
+        Configuracion();
+        ConfigurarListeners();
+    }
+    
+    private void Configuracion() {
+        // Pedir al usuario las dimensiones
+        int[] dimensiones = view.PuenteVentanaPedirDimensiones();
+        int filas = dimensiones[0];
+        int columnas = dimensiones[1];
+
+        // Guardar datos en el modelo
+        model.setFilas(filas);
+        model.setColumnas(columnas);
+        model.CrearParejas();
+
+        // Aquí avisar a la vista para que cree el tablero con esas dimensiones
+        view.InicializarTablero(filas, columnas);
+    }
+    
+    private void ConfigurarListeners(){
+        view.ConfigurarListeners(new CasillasListener());
+    }
+    
+    private class CasillasListener implements ActionListener {
+        @Override
+        public void actionPerformed(ActionEvent e) {
+           
+            }
+        }
+}
+
+

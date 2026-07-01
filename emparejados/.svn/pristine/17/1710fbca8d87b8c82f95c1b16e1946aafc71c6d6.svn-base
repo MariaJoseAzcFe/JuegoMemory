@@ -1,0 +1,76 @@
+package es.uv.eu.emparejados.view;
+
+
+import java.awt.event.*;
+import javax.swing.*;
+import java.awt.*;
+import es.uv.eu.emparejados.view.VentanaJuego;
+
+/**
+ *
+ * @author jp281
+ */
+public class EmparejadosView extends JFrame {
+    
+    private CardLayout cardLayout;
+    private JPanel contenedorCentral;
+    private VentanaJuego ventanaJuego;
+   
+
+    
+
+    public EmparejadosView() {
+           
+          cardLayout = new CardLayout();
+          ventanaJuego = new VentanaJuego();
+          contenedorCentral = new JPanel(cardLayout);
+          
+
+          contenedorCentral.add(ventanaJuego, "JUEGO");
+          add(contenedorCentral);
+
+          setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+          setSize(800, 600);
+          setLocationRelativeTo(null);
+          setVisible(true);
+    }
+    
+
+
+    public void ConfigurarListeners(ActionListener listener){
+       ventanaJuego.ConfigurarListeners(listener);
+       
+    }
+    
+    public int[] PuenteVentanaPedirDimensiones(){
+        return ventanaJuego.VentanaPedirDimensiones();
+        
+    }
+    
+    public void InicializarTablero(int filas, int columnas){
+        ventanaJuego.InicializarTablero(filas,columnas);
+    }
+    
+    public void MostrarMensajeFin(String mensaje){
+        ventanaJuego.MostrarMensajeFin(mensaje);
+    }
+    
+    
+    //Métodos públicos puente relacionados con casillas
+    public void  mostrarCarta(int fila, int columna, String contenido){
+        ventanaJuego.mostrarCarta(fila,columna,contenido);
+    }
+    
+    public void ocultarCarta(int fila, int columna) {
+        ventanaJuego.ocultarCarta(fila,columna);
+    }
+    
+    public void bloquearCarta(int fila, int columna) {
+        ventanaJuego.bloquearCarta(fila,columna);
+    }
+    
+    //Métodos puente puntos
+    public void actualizarPuntos(int nuevosPuntos) {
+        ventanaJuego.actualizarPuntos(nuevosPuntos);
+    }
+}

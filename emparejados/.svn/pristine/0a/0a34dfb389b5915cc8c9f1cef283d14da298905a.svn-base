@@ -1,0 +1,33 @@
+package es.uv.eu.emparejados.model;
+
+/**
+ *
+ * @author jp281
+ */
+public class EmparejadosModel {
+    private LogicaConfiguracion configuracion;
+    private LogicaJuego juego;
+    private LogicaHistorial historial;
+
+    public EmparejadosModel() {
+        this.configuracion = new LogicaConfiguracion();
+        this.historial = new LogicaHistorial();
+        this.juego = new LogicaJuego();
+      
+    }
+    
+    public void setFilas(int filas){
+        juego.setFilas(filas);
+    }
+    
+     public void setColumnas(int columnas){
+        juego.setColumnas(columnas);
+    }
+     
+    public void CrearParejas(){
+        juego.CrearParejas();
+    }
+    
+  
+ 
+}

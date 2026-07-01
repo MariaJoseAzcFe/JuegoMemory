@@ -1,0 +1,120 @@
+package es.uv.eu.emparejados.controller;
+
+
+import javax.swing.*;
+import java.awt.*;
+import es.uv.eu.emparejados.model.EmparejadosModel;
+import es.uv.eu.emparejados.view.EmparejadosView;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import javax.swing.Timer;
+
+
+/**
+ *
+ * @author jp281
+ */
+public class EmparejadosController {
+    private final EmparejadosModel model;
+    private final EmparejadosView view;
+    
+    
+    public EmparejadosController(EmparejadosView view, EmparejadosModel model){
+        this.view = view;
+        this.model = model;
+        Configuracion();
+        ConfigurarListeners();
+    }
+    
+    private void Configuracion() {
+        // Pedir al usuario las dimensiones
+        int[] dimensiones = view.PuenteVentanaPedirDimensiones();
+        int filas = dimensiones[0];
+        int columnas = dimensiones[1];
+
+        // Guardar datos en el modelo
+        model.setFilas(filas);
+        model.setColumnas(columnas);
+        model.CrearParejas();
+
+        // Aquí avisar a la vista para que cree el tablero con esas dimensiones
+        view.InicializarTablero(filas, columnas);
+    }
+    
+    private void ConfigurarListeners(){
+        view.ConfigurarListeners(new CasillasListener());
+    }
+    
+    private class CasillasListener implements ActionListener {
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            // 1. Obtener coordenadas del botón pulsado
+            String coordenadas = e.getActionCommand(); // Ej: "2,3" (formato "fila,columna")
+            String[] partes = coordenadas.split(","); // Divide en ["2", "3"]
+            int fila = Integer.parseInt(partes[0]); // Convierte a entero: 2
+            int columna = Integer.parseInt(partes[1]); // Convierte a entero: 3
+
+            // 2. Notificar al modelo sobre la selección
+            int resultado = model.seleccionarCasilla(fila, columna); // El modelo decide qué pasa
+            String valor = model.getValorCasilla(fila, columna); // Obtiene el valor (ej: "A")
+
+            switch (resultado) {
+                case 1: // Primera carta seleccionada
+                    view.mostrarCarta(fila, columna, valor); // Revelar la carta
+                    break;
+
+                case 2: // Pareja correcta
+                    // Obtener coordenadas de ambas cartas
+                    int[] primera = model.getPrimeraSeleccion(); // Ej: [2,3]
+                    int[] segunda = model.getSegundaSeleccion(); // Ej: [1,0]
+                    //Revela la carta
+                    view.mostrarCarta(fila, columna, valor);
+                    // Bloquear ambas cartas (quedan permanentemente visibles)
+                    view.bloquearCarta(primera[0], primera[1]); 
+                    view.bloquearCarta(segunda[0], segunda[1]);
+            
+                    model.bajarCasillas(); // Reinicia selecciones temporales
+            
+                    // Verificar si todas las cartas están descubiertas
+                    if (model.juegoTerminado()) {
+                        view.MostrarMensajeFin("¡Has ganado!");
+                    }
+                    break;
+
+                case 3: // Pareja incorrecta
+                    // Obtener las dos cartas seleccionadas
+                    int[] sel1 = model.getPrimeraSeleccion();
+                    int[] sel2 = model.getSegundaSeleccion();
+            
+                    // Mostrar ambas cartas temporalmente
+                    view.mostrarCarta(sel1[0], sel1[1], model.getValorCasilla(sel1[0], sel1[1]));
+                    view.mostrarCarta(sel2[0], sel2[1], model.getValorCasilla(sel2[0], sel2[1]));
+                    
+                    //Descontar puntos
+                    model.descontarPunto(); 
+                    view.actualizarPuntos(model.getPuntos());
+                    
+                    //Comprobar si la partida se ha acabado por puntos
+                    if (model.juegoTerminado()) {
+                        view.MostrarMensajeFin("Derrota...");
+                        System.exit(0);
+                        
+                    }
+                    
+                    // Temporizador para ocultar después de 1 segundo
+                    Timer timer = new Timer(1000, ae -> {
+                        // Ocultar ambas cartas
+                        view.ocultarCarta(sel1[0], sel1[1]);
+                        view.ocultarCarta(sel2[0], sel2[1]);
+                        model.bajarCasillas(); // Reiniciar selecciones
+                    });
+                    timer.setRepeats(false); // Ejecutar solo una vez
+                    timer.start(); // Iniciar el temporizador
+                    break;
+            }
+        }
+    }
+}
+
+
+

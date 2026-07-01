@@ -1,0 +1,127 @@
+package es.uv.eu.emparejados.model;
+
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Collections;
+
+public class LogicaJuego {
+    private int filas;
+    private int columnas;
+    private String[][] tablero;
+    private boolean[][] descubiertas;
+    private boolean[][] levantadas;
+    private int[] primeraSeleccion;
+    private int[] segundaSeleccion;
+
+    public LogicaJuego() {
+        // Constructor vacío
+    }
+
+    public void setFilas(int filas) {
+        this.filas = filas;
+    }
+
+    public void setColumnas(int columnas) {
+        this.columnas = columnas;
+    }
+
+    public void CrearParejas() {
+        tablero = new String[filas][columnas];
+        descubiertas = new boolean[filas][columnas];
+        levantadas = new boolean[filas][columnas];
+        primeraSeleccion = null;
+        segundaSeleccion = null;
+
+        int totalCasillas = filas * columnas;
+
+        if (totalCasillas % 2 != 0) {
+            throw new IllegalArgumentException("El número de casillas debe ser par para emparejar.");
+        }
+
+        List<String> valores = new ArrayList<>();
+        for (int i = 0; i < totalCasillas / 2; i++) {
+            String valor = String.valueOf((char) ('A' + i)); // A, B, C, ...
+            valores.add(valor);
+            valores.add(valor); // Añadir el par
+        }
+
+        Collections.shuffle(valores);
+
+        int index = 0;
+        for (int i = 0; i < filas; i++) {
+            for (int j = 0; j < columnas; j++) {
+                tablero[i][j] = valores.get(index++);
+                descubiertas[i][j] = false;
+                levantadas[i][j] = false;
+            }
+        }
+    }
+
+    public String getContenido(int fila, int columna) {
+        return tablero[fila][columna];
+    }
+
+    public boolean estaDescubierta(int fila, int columna) {
+        return descubiertas[fila][columna];
+    }
+
+    public boolean estaLevantada(int fila, int columna) {
+        return levantadas[fila][columna];
+    }
+
+    /**
+     * Devuelve:
+     * 0 → clic inválido (casilla ya descubierta o levantada)
+     * 1 → primera carta levantada
+     * 2 → segunda carta levantada y es pareja (se quedan descubiertas)
+     * 3 → segunda carta levantada y NO es pareja (se deben bajar luego)
+     */
+    public int seleccionarCasilla(int fila, int columna) {
+        if (descubiertas[fila][columna] || levantadas[fila][columna]) {
+            return 0; // casilla inválida
+        }
+
+        levantadas[fila][columna] = true;
+
+        if (primeraSeleccion == null) {
+            primeraSeleccion = new int[]{fila, columna};
+            return 1;
+        } else {
+            segundaSeleccion = new int[]{fila, columna};
+
+            String valor1 = tablero[primeraSeleccion[0]][primeraSeleccion[1]];
+            String valor2 = tablero[segundaSeleccion[0]][segundaSeleccion[1]];
+
+            if (valor1.equals(valor2)) {
+                descubiertas[primeraSeleccion[0]][primeraSeleccion[1]] = true;
+                descubiertas[segundaSeleccion[0]][segundaSeleccion[1]] = true;
+                // Reset
+                primeraSeleccion = null;
+                segundaSeleccion = null;
+                return 2; // pareja correcta
+            } else {
+                return 3; // pareja incorrecta, bajar luego
+            }
+        }
+    }
+
+    public void bajarCasillas() {
+        if (primeraSeleccion != null && segundaSeleccion != null) {
+            levantadas[primeraSeleccion[0]][primeraSeleccion[1]] = false;
+            levantadas[segundaSeleccion[0]][segundaSeleccion[1]] = false;
+            primeraSeleccion = null;
+            segundaSeleccion = null;
+        }
+    }
+
+    public boolean juegoTerminado() {
+        for (int i = 0; i < filas; i++) {
+            for (int j = 0; j < columnas; j++) {
+                if (!descubiertas[i][j]) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+}

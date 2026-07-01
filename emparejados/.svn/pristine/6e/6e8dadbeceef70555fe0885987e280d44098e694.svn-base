@@ -1,0 +1,30 @@
+package es.uv.eu.emparejados.view.componentes;
+
+
+import javax.swing.*;
+import java.awt.*;
+
+public class ScorePanel extends JPanel{
+    private final JLabel puntosLabel;
+
+    public ScorePanel() {
+       
+        this.setLayout(new BorderLayout());
+        setBackground(Color.LIGHT_GRAY);
+
+        // Título
+        JLabel titulo = new JLabel("Puntuación del jugador", SwingConstants.CENTER);
+        titulo.setFont(new Font("Arial", Font.BOLD, 16));
+        titulo.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        add(titulo, BorderLayout.NORTH);
+
+        // Contador puntuación
+        puntosLabel = new JLabel("0", SwingConstants.CENTER);
+        puntosLabel.setFont(new Font("Arial", Font.BOLD, 36));
+        puntosLabel.setPreferredSize(new Dimension(100, 100));
+        puntosLabel.setOpaque(true);
+        puntosLabel.setBackground(Color.WHITE);
+        puntosLabel.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
+        add(puntosLabel, BorderLayout.CENTER);
+    }
+}

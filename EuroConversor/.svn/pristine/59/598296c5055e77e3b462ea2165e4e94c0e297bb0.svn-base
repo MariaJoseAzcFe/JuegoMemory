@@ -1,0 +1,15 @@
+package es.uv.eu.euroconversor.view;
+
+import javax.swing.JButton;
+import javax.swing.JPanel;
+import javax.swing.JFrame;
+        
+import java.awt.GridLayout;
+
+public class EuroConversorView extends JFrame {
+  
+
+}
+
+
+
