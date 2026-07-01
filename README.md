@@ -1,5 +1,4 @@
 Prácticas y proyecto realizado para la asignatura Entornos de Usuario
-
 ¿Qué se puede encontrar en este repositorio?
     - Desarrollo de MVC
     - Uso de principios de usabilidad (UI design)
@@ -11,11 +10,10 @@ Tecnologías utilizadas:
     - Netbeans
     - SVN
     - Java
-
+    
 - - - - - - - - - - 
 
 Practices and project carried out for the User Environments subject
-
 What can be found in this repository?
     - MVC development
     - Use of usability principles (UI design)
